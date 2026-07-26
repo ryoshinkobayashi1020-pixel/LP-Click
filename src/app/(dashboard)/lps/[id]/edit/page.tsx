@@ -12,7 +12,7 @@ import { LpForm } from "@/components/LpForm";
 export default function EditLpPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const { products, getLp, updateLp } = useData();
+  const { products, getLp, getWaypointsForLp, getSourceUrlsForLp, getDestinationUrlsForLp, updateLp } = useData();
   const lp = getLp(params.id);
   const [error, setError] = useState<string | null>(null);
 
@@ -55,6 +55,9 @@ export default function EditLpPage() {
       )}
       <LpForm
         initial={lp}
+        initialWaypoints={getWaypointsForLp(lp.id)}
+        initialSourceUrls={getSourceUrlsForLp(lp.id)}
+        initialDestinationUrls={getDestinationUrlsForLp(lp.id)}
         products={products}
         submitLabel="更新する"
         onSubmit={handleSubmit}

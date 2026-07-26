@@ -1,4 +1,6 @@
 export type DestinationType = "line" | "affiliate" | "other";
+export type ProductCategory = "recruitment" | "lead_gen" | "install";
+export type AdPlatform = "tiktok" | "instagram" | "facebook" | "other";
 
 export type Database = {
   public: {
@@ -47,6 +49,7 @@ export type Database = {
           company_id: string;
           name: string;
           memo: string;
+          category: ProductCategory;
           created_at: string;
           updated_at: string;
         };
@@ -55,6 +58,7 @@ export type Database = {
           company_id?: string;
           name: string;
           memo?: string;
+          category?: ProductCategory;
           created_at?: string;
           updated_at?: string;
         };
@@ -78,6 +82,8 @@ export type Database = {
           lp_url: string;
           destination_type: DestinationType;
           destination_url: string;
+          ad_platform: AdPlatform;
+          ad_platform_other: string;
           published: boolean;
           created_at: string;
           updated_at: string;
@@ -90,6 +96,8 @@ export type Database = {
           lp_url: string;
           destination_type?: DestinationType;
           destination_url: string;
+          ad_platform?: AdPlatform;
+          ad_platform_other?: string;
           published?: boolean;
           created_at?: string;
           updated_at?: string;
@@ -101,6 +109,106 @@ export type Database = {
             columns: ["product_id"];
             isOneToOne: false;
             referencedRelation: "products";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      waypoints: {
+        Row: {
+          id: string;
+          lp_id: string;
+          position: number;
+          label: string;
+          url: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          lp_id: string;
+          position: number;
+          label?: string;
+          url: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["waypoints"]["Insert"]>;
+        Relationships: [
+          {
+            foreignKeyName: "waypoints_lp_id_fkey";
+            columns: ["lp_id"];
+            isOneToOne: false;
+            referencedRelation: "lps";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      source_urls: {
+        Row: {
+          id: string;
+          lp_id: string;
+          position: number;
+          label: string;
+          url: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          lp_id: string;
+          position: number;
+          label?: string;
+          url: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["source_urls"]["Insert"]>;
+        Relationships: [];
+      };
+      destination_urls: {
+        Row: {
+          id: string;
+          lp_id: string;
+          position: number;
+          label: string;
+          url: string;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          id?: string;
+          lp_id: string;
+          position: number;
+          label?: string;
+          url: string;
+          created_at?: string;
+          updated_at?: string;
+        };
+        Update: Partial<Database["public"]["Tables"]["destination_urls"]["Insert"]>;
+        Relationships: [];
+      };
+      source_url_logs: {
+        Row: { id: string; source_url_id: string; occurred_at: string };
+        Insert: { id?: string; source_url_id: string; occurred_at?: string };
+        Update: Partial<Database["public"]["Tables"]["source_url_logs"]["Insert"]>;
+        Relationships: [];
+      };
+      destination_url_logs: {
+        Row: { id: string; destination_url_id: string; occurred_at: string };
+        Insert: { id?: string; destination_url_id: string; occurred_at?: string };
+        Update: Partial<Database["public"]["Tables"]["destination_url_logs"]["Insert"]>;
+        Relationships: [];
+      };
+      waypoint_logs: {
+        Row: { id: string; waypoint_id: string; occurred_at: string };
+        Insert: { id?: string; waypoint_id: string; occurred_at?: string };
+        Update: Partial<Database["public"]["Tables"]["waypoint_logs"]["Insert"]>;
+        Relationships: [
+          {
+            foreignKeyName: "waypoint_logs_waypoint_id_fkey";
+            columns: ["waypoint_id"];
+            isOneToOne: false;
+            referencedRelation: "waypoints";
             referencedColumns: ["id"];
           },
         ];

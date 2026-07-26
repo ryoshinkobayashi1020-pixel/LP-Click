@@ -8,6 +8,18 @@ export function destinationMeasurementPath(lpId: string) {
   return `/go/${lpId}`;
 }
 
+export function sourceUrlMeasurementPath(sourceUrlId: string) {
+  return `/s/${sourceUrlId}`;
+}
+
+export function destinationUrlMeasurementPath(destinationUrlId: string) {
+  return `/d/${destinationUrlId}`;
+}
+
+export function waypointMeasurementPath(waypointId: string) {
+  return `/wp/${waypointId}`;
+}
+
 export function toAbsoluteUrl(path: string) {
   if (typeof window === "undefined") return path;
   return `${window.location.origin}${path}`;

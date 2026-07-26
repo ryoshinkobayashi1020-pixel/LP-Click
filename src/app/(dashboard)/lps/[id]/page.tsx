@@ -8,7 +8,14 @@ import { ArrowLeft, Copy, ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { useData } from "@/lib/data-context";
 import { computePeriodStats, filterByLp, formatCvRate } from "@/lib/analytics";
 import { formatDateTime, formatNumber } from "@/lib/format";
-import { accessMeasurementPath, destinationMeasurementPath, toAbsoluteUrl } from "@/lib/urls";
+import {
+  accessMeasurementPath,
+  destinationMeasurementPath,
+  destinationUrlMeasurementPath,
+  sourceUrlMeasurementPath,
+  toAbsoluteUrl,
+  waypointMeasurementPath,
+} from "@/lib/urls";
 import { DESTINATION_TYPE_LABELS } from "@/lib/types";
 import { PageHeader } from "@/components/PageHeader";
 import { DestinationTypeBadge, PublishedBadge } from "@/components/Badge";
@@ -89,9 +96,16 @@ function HistoryTable({
 export default function LpDetailPage() {
   const params = useParams<{ id: string }>();
   const router = useRouter();
-  const { getLp, getProduct, accessLogs, clickLogs, deleteLp } = useData();
+  const {
+    getLp, getProduct, accessLogs, clickLogs, deleteLp,
+    getSourceUrlsForLp, getDestinationUrlsForLp, getWaypointsForLp,
+    sourceUrlLogs, destinationUrlLogs, waypointLogs,
+  } = useData();
   const lp = getLp(params.id);
   const product = lp ? getProduct(lp.productId) : undefined;
+  const sources = getSourceUrlsForLp(params.id);
+  const destinations = getDestinationUrlsForLp(params.id);
+  const waypoints = getWaypointsForLp(params.id);
 
   const lpAccess = useMemo(() => filterByLp(accessLogs, params.id), [accessLogs, params.id]);
   const lpClicks = useMemo(() => filterByLp(clickLogs, params.id), [clickLogs, params.id]);
@@ -207,6 +221,43 @@ export default function LpDetailPage() {
         </div>
       </div>
 
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <h3 className="text-sm font-semibold text-slate-700">URL別の計測リンク</h3>
+        <p className="mt-1 text-xs text-slate-500">各ページの設置場所に対応する計測URLを使用すると、URLごとの効果を確認できます。</p>
+        <div className="mt-4 grid gap-5 lg:grid-cols-3">
+          <RouteGroup
+            title="誘導元URL"
+            items={sources.map((item) => ({
+              id: item.id,
+              label: item.label || `誘導元 ${item.position}`,
+              url: item.url,
+              measurementUrl: toAbsoluteUrl(sourceUrlMeasurementPath(item.id)),
+              count: sourceUrlLogs.filter((log) => log.sourceUrlId === item.id).length,
+            }))}
+          />
+          <RouteGroup
+            title="経由地点"
+            items={waypoints.map((item) => ({
+              id: item.id,
+              label: item.label || `経由地点 ${item.position}`,
+              url: item.url,
+              measurementUrl: toAbsoluteUrl(waypointMeasurementPath(item.id)),
+              count: waypointLogs.filter((log) => log.waypointId === item.id).length,
+            }))}
+          />
+          <RouteGroup
+            title="誘導先URL"
+            items={destinations.map((item) => ({
+              id: item.id,
+              label: item.label || `誘導先 ${item.position}`,
+              url: item.url,
+              measurementUrl: toAbsoluteUrl(destinationUrlMeasurementPath(item.id)),
+              count: destinationUrlLogs.filter((log) => log.destinationUrlId === item.id).length,
+            }))}
+          />
+        </div>
+      </div>
+
       <div className="space-y-4">
         <StatRow
           title="アクセス数"
@@ -245,5 +296,32 @@ export default function LpDetailPage() {
         <HistoryTable title="クリック履歴" timestamps={lpClicks.map((c) => c.timestamp)} />
       </div>
     </div>
+  );
+}
+
+function RouteGroup({
+  title,
+  items,
+}: {
+  title: string;
+  items: Array<{ id: string; label: string; url: string; measurementUrl: string; count: number }>;
+}) {
+  return (
+    <section>
+      <h4 className="mb-2 text-xs font-semibold text-slate-500">{title}（{items.length}件）</h4>
+      <div className="space-y-3">
+        {items.map((item) => (
+          <div key={item.id} className="rounded-lg border border-slate-200 p-3">
+            <div className="mb-2 flex items-center justify-between gap-2">
+              <span className="truncate text-sm font-medium text-slate-700">{item.label}</span>
+              <span className="shrink-0 text-xs font-semibold text-emerald-700">{formatNumber(item.count)}件</span>
+            </div>
+            <a href={item.url} target="_blank" rel="noreferrer" className="block truncate text-xs text-slate-500 hover:underline">{item.url}</a>
+            <div className="mt-2"><CopyableUrl label="計測URL" url={item.measurementUrl} /></div>
+          </div>
+        ))}
+        {items.length === 0 && <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">未登録</p>}
+      </div>
+    </section>
   );
 }

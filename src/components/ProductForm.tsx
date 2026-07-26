@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import type { Product, ProductInput } from "@/lib/types";
+import { PRODUCT_CATEGORY_LABELS, type Product, type ProductCategory, type ProductInput } from "@/lib/types";
+
+const PRODUCT_CATEGORIES: ProductCategory[] = ["recruitment", "lead_gen", "install"];
 
 export function ProductForm({
   initial,
@@ -16,6 +18,7 @@ export function ProductForm({
 }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [memo, setMemo] = useState(initial?.memo ?? "");
+  const [category, setCategory] = useState<ProductCategory>(initial?.category ?? "lead_gen");
   const [error, setError] = useState<string | null>(null);
 
   function handleSubmit(e: React.FormEvent) {
@@ -25,7 +28,7 @@ export function ProductForm({
       return;
     }
     setError(null);
-    onSubmit({ name: name.trim(), memo: memo.trim() });
+    onSubmit({ name: name.trim(), memo: memo.trim(), category });
   }
 
   return (
@@ -56,6 +59,28 @@ export function ProductForm({
           placeholder="プロダクトの概要など"
           className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
         />
+      </div>
+
+      <div>
+        <span className="block text-sm font-medium text-slate-700 mb-1.5">
+          プロダクトの種別 <span className="text-red-500">*</span>
+        </span>
+        <div className="flex gap-2">
+          {PRODUCT_CATEGORIES.map((c) => (
+            <button
+              key={c}
+              type="button"
+              onClick={() => setCategory(c)}
+              className={`flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+                category === c
+                  ? "border-emerald-500 bg-emerald-50 text-emerald-700"
+                  : "border-slate-300 text-slate-600 hover:bg-slate-50"
+              }`}
+            >
+              {PRODUCT_CATEGORY_LABELS[c]}
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="flex items-center gap-2 pt-2">
