@@ -23,12 +23,12 @@ export function Sidebar() {
 
   return (
     <aside className="hidden md:flex md:w-60 md:flex-col md:shrink-0 border-r border-slate-200 bg-white">
-      <div className="h-16 flex items-center gap-2 px-5 border-b border-slate-200">
+      <Link href="/" className="h-16 flex items-center gap-2 px-5 border-b border-slate-200 hover:bg-slate-50">
         <div className="h-8 w-8 rounded-lg bg-emerald-600 flex items-center justify-center text-white font-bold text-sm">
           LF
         </div>
         <span className="font-semibold text-slate-900 text-base leading-tight">LinkFlow</span>
-      </div>
+      </Link>
       <nav className="flex-1 px-3 py-4 space-y-1">
         {NAV_ITEMS.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);

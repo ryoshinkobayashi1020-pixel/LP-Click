@@ -13,7 +13,9 @@ export function Topbar() {
   return (
     <header className="sticky top-0 z-10 bg-white border-b border-slate-200">
       <div className="h-14 flex items-center justify-between px-4 md:px-6">
-        <div className="md:hidden font-semibold text-slate-900 text-sm">LinkFlow</div>
+        <Link href="/" className="md:hidden font-semibold text-slate-900 text-sm">
+          LinkFlow
+        </Link>
         <div className="hidden md:block" />
         <Link href="/settings" className="flex items-center gap-3 rounded-md px-2 py-1 hover:bg-slate-50">
           <div className="h-8 w-8 rounded-full bg-slate-200 flex items-center justify-center text-xs font-semibold text-slate-600">
