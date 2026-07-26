@@ -92,7 +92,7 @@ export function byDayOfWeek(logs: Array<{ timestamp: string }>): number[] {
   return buckets;
 }
 
-export type Granularity = "day" | "month" | "year";
+export type Granularity = "day" | "week" | "month" | "year";
 
 export function groupByPeriod(
   logs: Array<{ timestamp: string }>,
@@ -102,7 +102,10 @@ export function groupByPeriod(
   for (const log of logs) {
     const d = new Date(log.timestamp);
     let key: string;
-    if (granularity === "day") {
+    if (granularity === "week") {
+      const w = startOfWeek(d);
+      key = `${w.getFullYear()}-${String(w.getMonth() + 1).padStart(2, "0")}-${String(w.getDate()).padStart(2, "0")}`;
+    } else if (granularity === "day") {
       key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
     } else if (granularity === "month") {
       key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`;

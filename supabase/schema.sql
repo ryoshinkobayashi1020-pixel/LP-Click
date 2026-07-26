@@ -310,7 +310,7 @@ alter table public.lps
   drop constraint if exists lps_ad_platform_check;
 alter table public.lps
   add constraint lps_ad_platform_check
-  check (ad_platform in ('tiktok', 'instagram', 'facebook', 'other'));
+  check (ad_platform in ('tiktok', 'instagram', 'facebook', 'google', 'other'));
 
 -- waypoints: 誘導元URLと誘導先URLの間に挟む、順番に通過する経由地点
 create table if not exists public.waypoints (

@@ -1,6 +1,6 @@
 export type DestinationType = "line" | "affiliate" | "other";
 export type ProductCategory = "recruitment" | "lead_gen" | "install";
-export type AdPlatform = "tiktok" | "instagram" | "facebook" | "other";
+export type AdPlatform = "tiktok" | "instagram" | "facebook" | "google" | "other";
 
 export type Database = {
   public: {

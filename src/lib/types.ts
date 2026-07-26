@@ -14,12 +14,13 @@ export const PRODUCT_CATEGORY_LABELS: Record<ProductCategory, string> = {
   install: "インストール",
 };
 
-export type AdPlatform = "tiktok" | "instagram" | "facebook" | "other";
+export type AdPlatform = "tiktok" | "instagram" | "facebook" | "google" | "other";
 
 export const AD_PLATFORM_LABELS: Record<AdPlatform, string> = {
   tiktok: "TikTok広告",
   instagram: "インスタ広告",
   facebook: "フェイスブック広告",
+  google: "Google広告",
   other: "その他",
 };
 

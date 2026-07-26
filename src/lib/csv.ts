@@ -6,9 +6,13 @@ function escapeCsvCell(value: string | number): string {
   return s;
 }
 
-export function downloadCsv(filename: string, headers: string[], rows: (string | number)[][]) {
+export function buildCsv(headers: string[], rows: (string | number)[][]): string {
   const lines = [headers, ...rows].map((row) => row.map(escapeCsvCell).join(","));
-  const csv = "﻿" + lines.join("\r\n");
+  return "﻿" + lines.join("\r\n");
+}
+
+export function downloadCsv(filename: string, headers: string[], rows: (string | number)[][]) {
+  const csv = buildCsv(headers, rows);
   const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");

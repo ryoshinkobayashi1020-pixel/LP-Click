@@ -18,7 +18,7 @@ import {
 } from "@/lib/types";
 
 const DESTINATION_TYPES: DestinationType[] = ["line", "affiliate", "other"];
-const AD_PLATFORMS: AdPlatform[] = ["tiktok", "instagram", "facebook", "other"];
+const AD_PLATFORMS: AdPlatform[] = ["tiktok", "instagram", "facebook", "google", "other"];
 
 const DESTINATION_URL_PLACEHOLDER: Record<DestinationType, string> = {
   line: "https://line.me/R/ti/p/@example",
@@ -181,13 +181,13 @@ export function LpForm({
 
       <div>
         <span className="block text-sm font-medium text-slate-700 mb-1.5">広告媒体</span>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           {AD_PLATFORMS.map((platform) => (
             <button
               key={platform}
               type="button"
               onClick={() => setAdPlatform(platform)}
-              className={`flex-1 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
+              className={`flex-1 min-w-[110px] rounded-md border px-3 py-2 text-sm font-medium transition-colors ${
                 adPlatform === platform
                   ? "border-emerald-500 bg-emerald-50 text-emerald-700"
                   : "border-slate-300 text-slate-600 hover:bg-slate-50"
@@ -202,7 +202,7 @@ export function LpForm({
             <input
               value={adPlatformOther}
               onChange={(e) => setAdPlatformOther(e.target.value)}
-              placeholder="例）Google広告、YouTube広告、X広告"
+              placeholder="例）YouTube広告、X広告、LINE広告"
               className="w-full rounded-md border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
             />
             {errors.adPlatformOther && <p className="mt-1 text-xs text-red-600">{errors.adPlatformOther}</p>}
