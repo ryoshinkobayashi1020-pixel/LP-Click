@@ -232,7 +232,7 @@ export default function LpDetailPage() {
               label: item.label || `誘導元 ${item.position}`,
               url: item.url,
               measurementUrl: toAbsoluteUrl(sourceUrlMeasurementPath(item.id)),
-              count: sourceUrlLogs.filter((log) => log.sourceUrlId === item.id).length,
+              timestamps: sourceUrlLogs.filter((log) => log.sourceUrlId === item.id).map((log) => log.timestamp),
             }))}
           />
           <RouteGroup
@@ -242,7 +242,7 @@ export default function LpDetailPage() {
               label: item.label || `経由地点 ${item.position}`,
               url: item.url,
               measurementUrl: toAbsoluteUrl(waypointMeasurementPath(item.id)),
-              count: waypointLogs.filter((log) => log.waypointId === item.id).length,
+              timestamps: waypointLogs.filter((log) => log.waypointId === item.id).map((log) => log.timestamp),
             }))}
           />
           <RouteGroup
@@ -252,7 +252,7 @@ export default function LpDetailPage() {
               label: item.label || `誘導先 ${item.position}`,
               url: item.url,
               measurementUrl: toAbsoluteUrl(destinationUrlMeasurementPath(item.id)),
-              count: destinationUrlLogs.filter((log) => log.destinationUrlId === item.id).length,
+              timestamps: destinationUrlLogs.filter((log) => log.destinationUrlId === item.id).map((log) => log.timestamp),
             }))}
           />
         </div>
@@ -304,23 +304,46 @@ function RouteGroup({
   items,
 }: {
   title: string;
-  items: Array<{ id: string; label: string; url: string; measurementUrl: string; count: number }>;
+  items: Array<{ id: string; label: string; url: string; measurementUrl: string; timestamps: string[] }>;
 }) {
   return (
     <section>
       <h4 className="mb-2 text-xs font-semibold text-slate-500">{title}（{items.length}件）</h4>
       <div className="space-y-3">
-        {items.map((item) => (
-          <div key={item.id} className="rounded-lg border border-slate-200 p-3">
-            <div className="mb-2 flex items-center justify-between gap-2">
-              <span className="truncate text-sm font-medium text-slate-700">{item.label}</span>
-              <span className="shrink-0 text-xs font-semibold text-emerald-700">{formatNumber(item.count)}件</span>
+        {items.map((item) => {
+          const stats = computePeriodStats(item.timestamps.map((timestamp) => ({ timestamp })));
+          return (
+            <div key={item.id} className="rounded-lg border border-slate-200 p-3">
+              <div className="mb-2 flex items-center justify-between gap-2">
+                <span className="truncate text-sm font-medium text-slate-700">{item.label}</span>
+                <span className="shrink-0 text-xs font-semibold text-emerald-700">累計 {formatNumber(stats.total)}件</span>
+              </div>
+              <a href={item.url} target="_blank" rel="noreferrer" className="block truncate text-xs text-slate-500 hover:underline">
+                {item.url}
+              </a>
+              <div className="mt-2 grid grid-cols-5 gap-1 rounded-md bg-slate-50 py-1.5 text-center">
+                {[
+                  { label: "今日", value: stats.today },
+                  { label: "今週", value: stats.week },
+                  { label: "今月", value: stats.month },
+                  { label: "今年", value: stats.year },
+                  { label: "累計", value: stats.total },
+                ].map((s) => (
+                  <div key={s.label}>
+                    <p className="text-[10px] text-slate-400">{s.label}</p>
+                    <p className="text-xs font-semibold tabular-nums text-slate-700">{formatNumber(s.value)}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-2">
+                <CopyableUrl label="計測URL" url={item.measurementUrl} />
+              </div>
             </div>
-            <a href={item.url} target="_blank" rel="noreferrer" className="block truncate text-xs text-slate-500 hover:underline">{item.url}</a>
-            <div className="mt-2"><CopyableUrl label="計測URL" url={item.measurementUrl} /></div>
-          </div>
-        ))}
-        {items.length === 0 && <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">未登録</p>}
+          );
+        })}
+        {items.length === 0 && (
+          <p className="rounded-lg border border-dashed border-slate-200 p-4 text-center text-xs text-slate-400">未登録</p>
+        )}
       </div>
     </section>
   );

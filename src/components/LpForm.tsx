@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { ArrowRight, Plus, Trash2 } from "lucide-react";
 import {
   AD_PLATFORM_LABELS,
   DESTINATION_TYPE_LABELS,
@@ -16,6 +16,7 @@ import {
   type Waypoint,
   type WaypointInput,
 } from "@/lib/types";
+import { destinationMeasurementPath, destinationUrlMeasurementPath, toAbsoluteUrl, waypointMeasurementPath } from "@/lib/urls";
 
 const DESTINATION_TYPES: DestinationType[] = ["line", "affiliate", "other"];
 const AD_PLATFORMS: AdPlatform[] = ["tiktok", "instagram", "facebook", "google", "other"];
@@ -82,6 +83,19 @@ export function LpForm({
 
   function updateWaypoint(index: number, field: keyof WaypointInput, value: string) {
     setWaypoints((prev) => prev.map((w, i) => (i === index ? { ...w, [field]: value } : w)));
+  }
+
+  // 経由地点index番目の「次のステップ」の計測URLを返す（次の経由地点、なければ誘導先）。
+  // 保存済み（実IDがある）経由地点・誘導先のみを対象にするため、保存後の編集画面でのみ使える。
+  const sortedInitialWaypoints = (initialWaypoints ?? []).slice().sort((a, b) => a.position - b.position);
+  const sortedInitialDestinationUrls = (initialDestinationUrls ?? []).slice().sort((a, b) => a.position - b.position);
+  function nextStepUrlFor(index: number): string | null {
+    const nextWaypoint = sortedInitialWaypoints[index + 1];
+    if (nextWaypoint) return toAbsoluteUrl(waypointMeasurementPath(nextWaypoint.id));
+    const firstDestination = sortedInitialDestinationUrls[0];
+    if (firstDestination) return toAbsoluteUrl(destinationUrlMeasurementPath(firstDestination.id));
+    if (initial?.id) return toAbsoluteUrl(destinationMeasurementPath(initial.id));
+    return null;
   }
 
   function updateRouteUrl(
@@ -238,10 +252,14 @@ export function LpForm({
         </div>
         <p className="text-xs text-slate-500 mb-2">
           誘導元URLと誘導先URLの間に複数の経由地点がある場合、順番に追加してください。各経由地点にも計測URLが自動発行されます。
+          「URL」には次のステップの計測URLを設定すると、経由1→経由2→…→誘導先の順に計測しながら遷移する流れを作れます
+          （保存後、「次へ」ボタンで自動設定できます）。
         </p>
         {waypoints.length > 0 && (
           <div className="space-y-2">
-            {waypoints.map((w, i) => (
+            {waypoints.map((w, i) => {
+              const nextStepUrl = i < sortedInitialWaypoints.length ? nextStepUrlFor(i) : null;
+              return (
               <div key={i} className="relative flex items-start gap-2 rounded-md border border-slate-200 p-2.5">
                 <div className="w-20 shrink-0">
                   <span className="block text-sm font-bold text-emerald-700">
@@ -256,13 +274,26 @@ export function LpForm({
                     placeholder={`経由地点${i + 1}の名前（任意）`}
                     className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                   />
-                  <input
-                    value={w.url}
-                    onChange={(e) => updateWaypoint(i, "url", e.target.value)}
-                    type="url"
-                    placeholder="https://example.com/step"
-                    className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-                  />
+                  <div className="flex items-center gap-1.5">
+                    <input
+                      value={w.url}
+                      onChange={(e) => updateWaypoint(i, "url", e.target.value)}
+                      type="url"
+                      placeholder="https://example.com/step"
+                      className="w-full rounded-md border border-slate-300 px-2.5 py-1.5 text-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+                    />
+                    {nextStepUrl && (
+                      <button
+                        type="button"
+                        onClick={() => updateWaypoint(i, "url", nextStepUrl)}
+                        title="次のステップの計測URLを自動設定"
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-emerald-200 bg-emerald-50 px-2 py-1.5 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
+                      >
+                        <ArrowRight size={12} />
+                        次へ
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <button
                   type="button"
@@ -273,14 +304,15 @@ export function LpForm({
                   <Trash2 size={16} />
                 </button>
               </div>
-            ))}
+              );
+            })}
           </div>
         )}
         {errors.waypoints && <p className="mt-1 text-xs text-red-600">{errors.waypoints}</p>}
       </div>
 
       <div>
-        <span className="block text-sm font-medium text-slate-700 mb-1.5">遷移先の種類</span>
+        <span className="block text-sm font-medium text-slate-700 mb-1.5">誘導先の種類</span>
         <div className="flex gap-2">
           {DESTINATION_TYPES.map((type) => (
             <button

@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "LinkFlow",
-  description: "LPアクセスから遷移先までを計測・分析するマルチテナント管理システム",
+  description: "LPアクセスから誘導先までを計測・分析するマルチテナント管理システム",
 };
 
 export default function RootLayout({

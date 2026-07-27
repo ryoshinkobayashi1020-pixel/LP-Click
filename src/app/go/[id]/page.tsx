@@ -5,8 +5,8 @@ import { useParams } from "next/navigation";
 import { getSupabasePublicClient } from "@/lib/supabase/public-client";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-// 遷移先クリック計測ページ: クリック日時を保存し、白画面を約0.1〜0.5秒表示後、
-// 遷移先（公式LINE／アフィリエイト／その他アプリ）へ自動遷移する。
+// 誘導先クリック計測ページ: クリック日時を保存し、白画面を約0.1〜0.5秒表示後、
+// 誘導先（公式LINE／アフィリエイト／その他アプリ）へ自動遷移する。
 export default function DestinationClickMeasurementPage() {
   const params = useParams<{ id: string }>();
   const recorded = useRef(false);
